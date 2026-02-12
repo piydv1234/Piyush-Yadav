@@ -1,10 +1,175 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>My Website</title>
+    <title>Job Portal – Paid Vacancy System</title>
+    <style>
+        body { font-family: Arial; background:#f4f6f8; }
+        h1,h2 { color:#0b5ed7; }
+        .box {
+            background:white;
+            padding:15px;
+            margin:15px auto;
+            width:70%;
+            box-shadow:0 0 8px gray;
+            border-left:5px solid #0b5ed7;
+        }
+        input, select {
+            padding:6px;
+            width:90%;
+            margin:5px 0;
+        }
+        button {
+            padding:8px 15px;
+            background:#0b5ed7;
+            color:white;
+            border:none;
+            cursor:pointer;
+        }
+        table {
+            width:100%;
+            border-collapse:collapse;
+        }
+        table, th, td {
+            border:1px solid black;
+            padding:8px;
+        }
+    </style>
 </head>
+
 <body>
-    <h1>Hello Piyush 👋</h1>
-    <p>This is my website.</p>
+
+<h1 align="center">PAID JOB PORTAL (₹2000)</h1>
+
+<!-- COMPANY REGISTRATION -->
+<div class="box">
+<h2>🏢 Company Registration</h2>
+Company Name <input id="cname"><br>
+<button onclick="registerCompany()">Register Company</button>
+</div>
+
+<!-- PAYMENT -->
+<div class="box">
+<h2>💳 Payment (₹2000)</h2>
+<p id="paymentStatus">No payment done</p>
+<button onclick="pay()">Pay ₹2000</button>
+</div>
+
+<!-- POST VACANCY -->
+<div class="box">
+<h2>📢 Post Vacancy (Only after Payment)</h2>
+Role <input id="role">
+Vacancies <input id="vac">
+<button onclick="postVacancy()">Post Job</button>
+</div>
+
+<!-- VACANCY LIST -->
+<div class="box">
+<h2>📋 All Company Vacancies</h2>
+<div id="vacancyList"></div>
+</div>
+
+<!-- APPLY FORM -->
+<div class="box">
+<h2>🧑‍🎓 Student Apply</h2>
+Name <input id="sname">
+Email <input id="semail">
+<select id="jobSelect"></select>
+<button onclick="applyJob()">Apply</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="box">
+<h2>👑 Admin Panel – All Applications</h2>
+<table>
+<tr><th>Name</th><th>Email</th><th>Company</th><th>Role</th></tr>
+<tbody id="adminData"></tbody>
+</table>
+</div>
+
+<script>
+let company = "";
+let paid = false;
+let vacancies = [];
+let applications = [];
+
+// Register company
+function registerCompany(){
+    company = document.getElementById("cname").value;
+    alert("Company Registered: " + company);
+}
+
+// Payment demo
+function pay(){
+    paid = true;
+    document.getElementById("paymentStatus").innerHTML =
+        "Payment Successful ₹2000 ✔";
+}
+
+// Post vacancy
+function postVacancy(){
+    if(!paid){
+        alert("Please pay ₹2000 first!");
+        return;
+    }
+    let role = document.getElementById("role").value;
+    let vac = document.getElementById("vac").value;
+
+    vacancies.push({company, role, vac});
+    renderVacancies();
+}
+
+// Show vacancies
+function renderVacancies(){
+    let html = "";
+    let options = "";
+    vacancies.forEach((v,i)=>{
+        html += `<p><b>${v.company}</b> – ${v.role} (${v.vac} left)</p>`;
+        options += `<option value="${i}">${v.company} - ${v.role}</option>`;
+    });
+    document.getElementById("vacancyList").innerHTML = html;
+    document.getElementById("jobSelect").innerHTML = options;
+}
+
+// Apply job
+function applyJob(){
+    let idx = document.getElementById("jobSelect").value;
+    if(vacancies[idx].vac <= 0){
+        alert("No vacancy left");
+        return;
+    }
+
+    let name = document.getElementById("sname").value;
+    let email = document.getElementById("semail").value;
+
+    vacancies[idx].vac--;
+
+    applications.push({
+        name,
+        email,
+        company: vacancies[idx].company,
+        role: vacancies[idx].role
+    });
+
+    renderVacancies();
+    renderAdmin();
+    alert("Application Submitted!");
+}
+
+// Admin data
+function renderAdmin(){
+    let rows = "";
+    applications.forEach(a=>{
+        rows += `<tr>
+            <td>${a.name}</td>
+            <td>${a.email}</td>
+            <td>${a.company}</td>
+            <td>${a.role}</td>
+        </tr>`;
+    });
+    document.getElementById("adminData").innerHTML = rows;
+}
+</script>
+
 </body>
 </html>
+
